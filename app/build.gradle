@@ -10,7 +10,7 @@ android {
     defaultConfig {
         applicationId 'com.example.questudp'
         minSdk 29
-        targetSdk 32
+        targetSdk 35
         versionCode 1
         versionName '1.0.0'
 
@@ -25,7 +25,6 @@ android {
         }
     }
 
-    // 启用 Prefab，供 CMake 查找 OpenXR
     buildFeatures {
         prefab true
     }
@@ -38,7 +37,5 @@ android {
 }
 
 dependencies {
-    // Khronos OpenXR Android Loader
     implementation 'org.khronos.openxr:openxr_loader_for_android:1.0.34'
 }
-
