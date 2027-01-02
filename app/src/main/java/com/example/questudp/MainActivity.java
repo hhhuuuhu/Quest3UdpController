@@ -137,31 +137,35 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void startOpenXR() {
+   private void startOpenXR() {
+    String host = prefs.getString("ip", "192.168.3.250");
+    int serverPort = prefs.getInt("port", 8765);
 
-        String host = prefs.getString("ip", "192.168.3.250");
-        int serverPort = prefs.getInt("port", 8765);
+    try {
+        Intent intent = new Intent(Intent.ACTION_MAIN);
 
-        try {
-
-            Intent intent = new Intent();
-
-            intent.setClassName(
+        intent.setClassName(
                 getPackageName(),
                 "android.app.NativeActivity"
-            );
+        );
 
-            intent.putExtra("udp_ip", host);
-            intent.putExtra("udp_port", serverPort);
+        // 明确指定 Meta Quest VR 启动类别
+        intent.addCategory("com.oculus.intent.category.VR");
 
-            startActivity(intent);
+        // OpenXR 沉浸式应用类别
+        intent.addCategory(
+                "org.khronos.openxr.intent.category.IMMERSIVE_HMD"
+        );
 
-            status.setText("正在启动 OpenXR 采集程序……");
+        intent.putExtra("udp_ip", host);
+        intent.putExtra("udp_port", serverPort);
 
-        } catch (Exception e) {
+        startActivity(intent);
 
-            status.setText("启动失败：" + e.getMessage());
+        status.setText("正在启动 Quest VR OpenXR 程序……");
 
-        }
+    } catch (Exception e) {
+        status.setText("启动失败：" + e.getMessage());
     }
+}
 }
