@@ -1,20 +1,35 @@
 
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- UDP 网络通信 -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Quest VR 头部追踪 -->
     <uses-feature
         android:name="android.hardware.vr.headtracking"
         android:required="true" />
 
+    <!-- OpenGL ES 3.1 -->
+    <uses-feature
+        android:glEsVersion="0x00030001"
+        android:required="true" />
+
     <application
-        android:theme="@android:style/Theme.Material.NoActionBar"
+        android:allowBackup="false"
         android:label="Quest UDP Controller"
+        android:theme="@android:style/Theme.Material.NoActionBar"
         android:usesCleartextTraffic="true">
 
+        <!-- Meta Quest 设备支持 -->
+        <meta-data
+            android:name="com.oculus.supportedDevices"
+            android:value="all" />
+
+        <!-- 普通 Android 配置界面 -->
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:screenOrientation="landscape">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -23,25 +38,33 @@
 
         </activity>
 
+        <!-- OpenXR NativeActivity -->
         <activity
             android:name="android.app.NativeActivity"
             android:label="Quest UDP Controller XR"
-            android:configChanges="orientation|keyboardHidden|screenSize"
+            android:configChanges="screenSize|screenLayout|orientation|keyboardHidden|keyboard|navigation|uiMode"
             android:screenOrientation="landscape"
             android:launchMode="singleTask"
             android:exported="true">
 
+            <!-- 对应 CMake 编译生成的 libquestxr.so -->
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="questxr" />
 
+            <!-- OpenXR 沉浸式启动 -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-                <category android:name="org.khronos.openxr.intent.category.IMMERSIVE_HMD" />
-                <category android:name="com.oculus.intent.category.VR" />
+
+                <category
+                    android:name="org.khronos.openxr.intent.category.IMMERSIVE_HMD" />
+
+                <category
+                    android:name="com.oculus.intent.category.VR" />
             </intent-filter>
 
         </activity>
 
     </application>
+
 </manifest>
