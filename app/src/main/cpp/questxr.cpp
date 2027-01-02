@@ -1,48 +1,81 @@
-// OpenXR input/UDP integration point for Meta Quest 3.
-// This file intentionally fails fast until the official Meta SDK loader and full
-// immersive session bootstrap are integrated; see README for exact requirements.
+
 #include <jni.h>
 #include <android/log.h>
-#include <openxr/openxr.h>
-#include <openxr/openxr_platform.h>
-#include <string>
-#include <vector>
-#include <sys/socket.h>
-#include <arpa/inet.h>
-#include <unistd.h>
-#include <cmath>
+#include <android_native_app_glue.h>
+#include <android/native_activity.h>
+#include <android/looper.h>
 
-#define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, "QuestUdpXR", __VA_ARGS__)
+#define LOG_TAG "QuestUdpXR"
+#define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
+#define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
 
-// Quest Touch interaction profile paths used by the collector.
-static const char* kProfile = "/interaction_profiles/oculus/touch_controller";
-static const char* kLeftGripPose = "/user/hand/left/input/grip/pose";
-static const char* kRightGripPose = "/user/hand/right/input/grip/pose";
-static const char* kLeftSqueeze = "/user/hand/left/input/squeeze/value";
-static const char* kRightSqueeze = "/user/hand/right/input/squeeze/value";
-static const char* kLeftTrigger = "/user/hand/left/input/trigger/value";
-static const char* kRightTrigger = "/user/hand/right/input/trigger/value";
-static const char* kA = "/user/hand/right/input/a/click";
-static const char* kB = "/user/hand/right/input/b/click";
-static const char* kX = "/user/hand/left/input/x/click";
-static const char* kY = "/user/hand/left/input/y/click";
+static void HandleAppCommand(
+    android_app* app,
+    int32_t command
+) {
+    switch (command) {
 
-// UDP packet schema (one JSON datagram per sample):
-// {"timestamp":...,"left":{"position":[x,y,z],"rotation":[x,y,z,w],"grip":0,
-// "trigger":0,"tracked":true,"X":false,"Y":false},"right":{...,"A":false,"B":false}}
-// Pose is located with xrLocateSpace(actionSpace, localSpace, predictedDisplayTime,...).
-// Action states are refreshed once per frame using xrSyncActions().
+        case APP_CMD_START:
+            LOGI("APP_CMD_START");
+            break;
 
-extern "C" JNIEXPORT jstring JNICALL
-Java_com_example_questudp_MainActivity_nativeOpenXrStatus(JNIEnv* env, jobject) {
-    return env->NewStringUTF("OpenXR collector source scaffold; session bootstrap not yet linked");
+        case APP_CMD_RESUME:
+            LOGI("APP_CMD_RESUME");
+            break;
+
+        case APP_CMD_PAUSE:
+            LOGI("APP_CMD_PAUSE");
+            break;
+
+        case APP_CMD_STOP:
+            LOGI("APP_CMD_STOP");
+            break;
+
+        case APP_CMD_INIT_WINDOW:
+            LOGI("APP_CMD_INIT_WINDOW");
+            break;
+
+        case APP_CMD_TERM_WINDOW:
+            LOGI("APP_CMD_TERM_WINDOW");
+            break;
+
+        case APP_CMD_DESTROY:
+            LOGI("APP_CMD_DESTROY");
+            break;
+
+        default:
+            break;
+    }
 }
 
-// The actual session/frame loop must:
-// 1) create XrInstance with XR_KHR_android_create_instance;
-// 2) create Android OpenGL ES session (XR_KHR_opengl_es_enable);
-// 3) create action set and FLOAT/BOOLEAN/POSE actions with left/right subaction paths;
-// 4) suggest kProfile bindings, create grip action spaces;
-// 5) call xrSyncActions + xrLocateSpace at predictedDisplayTime each frame;
-// 6) serialize controller states and sendto() the configured IPv4:port.
-// See the included implementation notes and Meta's official XrInput sample.
+void android_main(android_app* app) {
+
+    app_dummy();
+
+    LOGI("Quest UDP NativeActivity started");
+
+    app->onAppCmd = HandleAppCommand;
+
+    while (!app->destroyRequested) {
+
+        int events = 0;
+        android_poll_source* source = nullptr;
+
+        int result = ALooper_pollAll(
+            -1,
+            nullptr,
+            &events,
+            reinterpret_cast<void**>(&source)
+        );
+
+        if (result >= 0) {
+
+            if (source != nullptr) {
+                source->process(app, source);
+            }
+        }
+    }
+
+    LOGI("Quest UDP NativeActivity stopped");
+}
+
