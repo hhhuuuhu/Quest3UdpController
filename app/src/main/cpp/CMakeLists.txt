@@ -30,6 +30,7 @@ target_include_directories(
     questxr
     PRIVATE
     "${NATIVE_APP_GLUE_DIR}"
+    "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_CURRENT_SOURCE_DIR}/meta_openxr_preview"
     "${CMAKE_CURRENT_SOURCE_DIR}/openxr_common"
 )
