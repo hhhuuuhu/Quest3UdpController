@@ -1,57 +1,41 @@
-
 cmake_minimum_required(VERSION 3.22.1)
 
-project(quest_udp_openxr)
+project(quest_udp_openxr C)
 
-# C++ 标准
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
 
-# 查找 Android NDK
-if(DEFINED CMAKE_ANDROID_NDK)
-    set(ANDROID_NDK_ROOT "${CMAKE_ANDROID_NDK}")
-elseif(DEFINED ANDROID_NDK)
-    set(ANDROID_NDK_ROOT "${ANDROID_NDK}")
-else()
-    message(FATAL_ERROR "Cannot locate Android NDK")
+if(NOT DEFINED CMAKE_ANDROID_NDK)
+    message(FATAL_ERROR "CMAKE_ANDROID_NDK is not defined")
 endif()
 
-# Android NativeActivity Glue
 set(NATIVE_APP_GLUE_DIR
-    "${ANDROID_NDK_ROOT}/sources/android/native_app_glue"
+    "${CMAKE_ANDROID_NDK}/sources/android/native_app_glue"
 )
 
 if(NOT EXISTS "${NATIVE_APP_GLUE_DIR}/android_native_app_glue.c")
     message(FATAL_ERROR "android_native_app_glue.c not found")
 endif()
 
-# OpenXR Loader
 find_package(OpenXR REQUIRED CONFIG)
 
-# 原生采集库
 add_library(
     questxr
     SHARED
-    questxr.cpp
+    questxr.c
     "${NATIVE_APP_GLUE_DIR}/android_native_app_glue.c"
 )
 
-# NDK Glue 头文件
 target_include_directories(
     questxr
     PRIVATE
     "${NATIVE_APP_GLUE_DIR}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/meta_openxr_preview"
+    "${CMAKE_CURRENT_SOURCE_DIR}/openxr_common"
 )
 
-# 编译选项
-target_compile_options(
-    questxr
-    PRIVATE
-    -Wall
-    -Wextra
-)
+target_compile_options(questxr PRIVATE -Wall -Wextra)
 
-# 链接 OpenXR 和 Android 图形库
 target_link_libraries(
     questxr
     PRIVATE
@@ -61,3 +45,6 @@ target_link_libraries(
     EGL
     GLESv3
 )
+
+# NativeActivity looks up ANativeActivity_onCreate in the shared library.
+target_link_options(questxr PRIVATE "-u" "ANativeActivity_onCreate")
